@@ -56,6 +56,15 @@ local function police()
     return list
 end
 
+-- Officers on duty, for Config.MinPolice. Without rsg-police everybody working the job counts.
+local function onDuty()
+    if GetResourceState('rsg-police') == 'started' then
+        local ok, list = pcall(function() return exports['rsg-police']:GetOfficers() end)
+        if ok and type(list) == 'table' then return #list end
+    end
+    return #police()
+end
+
 ---------------------------------------------------------------- what the players see
 local function alive(ent) return ent and DoesEntityExist(ent) and GetEntityHealth(ent) > 100 end
 local function guardsLeft(v)
@@ -270,7 +279,7 @@ local function tickParked(v, now)
         v.tries = v.tries + 1
         if v.tries >= 4 then return finish(v, 0) end
     end
-    if Config.MinPolice > 0 and #police() < Config.MinPolice then return end
+    if not v.staff and Config.MinPolice > 0 and onDuty() < Config.MinPolice then return end
     local list = around(v.pos, Config.SpawnDistance)
     local p = list[v.tries % math.max(1, #list) + 1] -- somebody else when it did not work
     if not p then return end
@@ -401,7 +410,7 @@ if Config.TestCommand then
         if not route then return notify(src, 'usage', 'info', 'info', Config.TestCommand, #Config.Routes) end
         local old = vans[route]
         if old then remove(old.ents) end
-        send(route)
+        send(route).staff = true -- goes without police
         local cid = core:GetCitizenId(src)
         if cid then cooldown[cid] = nil end
         TriggerClientEvent('rsg-securityvan:client:waypoint', src, route)

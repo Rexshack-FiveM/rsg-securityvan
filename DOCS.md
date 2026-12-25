@@ -50,7 +50,9 @@ A random amount from `Config.Pay`, times rsg-economy's fare multiplier, to `Conf
 `shared/locations.lua` holds the routes: a name and five points each.
 
 ## Sticky bombs
-Price and shop: `Config.Shops.ammunation` in rsg-inventory. How they work and what the anti-cheat allows: rsg-inventory and rsg-anticheat DOCS, "Thrown weapons".
+Since rsg-inventory 2.15.0 sticky bombs come from the weapons plant (rsg-weaponplant): the weapon desk in the Ammu-Nation at Pillbox Hill sells them to people with a weapon licence. Without that resource, put them back in `Config.Shops.ammunation` of rsg-inventory.
+
+How they work and what the anti-cheat allows: rsg-inventory and rsg-anticheat DOCS, "Thrown weapons".
 
 ## Commands
 `/securityvan <1-10>` (`Config.TestCommand`, permission `Config.Ace`): sends out that van, clears your cooldown and marks the start of its route.
@@ -75,6 +77,9 @@ None. Nothing to import. Vans and cooldowns are not kept after a restart.
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `securityvan`. Set `set rsg_webhook_securityvan "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Events: `attack`, `paid`, `lost`, `admin` (`Config.LogAttack`, `LogPaid`, `LogLost`, `LogAdmin`). Use `/webhooktest securityvan` to check it.
+
+## 1.0.1: police needed
+`Config.MinPolice` is now 1, and it counts officers on duty in rsg-police (without rsg-police: everybody working the job). `/securityvan` skips it, so staff can test alone.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

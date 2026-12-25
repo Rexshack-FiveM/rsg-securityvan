@@ -4,7 +4,7 @@
 
 Security van robberies, alone or with friends. The ten routes, the van, its settings and how it is opened come from GTA Online.
 
-1. **Get a sticky bomb.** Ammu-Nation sells them for $250 (rsg-inventory 2.9.0). You need one or two.
+1. **Get a sticky bomb.** The weapon desk in the Ammu-Nation at Pillbox Hill sells them to people with a weapon licence (rsg-weaponplant), and they can be robbed from the vans of the weapons plant. You need one or two.
 2. **Find a van.** Two are out at a time. A van shows on your map within 800 metres and drives its route when somebody comes near.
 3. **Attack it.** Shoot at it or bomb it: the van stops, and the driver and the guard get out and fight. The police are told where it is.
 4. **Blow the rear doors open.** Throw a sticky bomb at the back, get clear, press `G`.
@@ -24,7 +24,7 @@ To try it: `/securityvan 7` (1 to 10, permission `rsg.admin`) sends out that van
 See DOCS.md for details.
 
 ## Police and reputation
-- **Police alert:** everybody working as police is told when a van is attacked and gets a mark on the map for 3 minutes. Turn it off with `Config.PoliceAlert = false`. With `Config.MinPolice` vans only start driving when enough police are working (off).
+- **Police alert:** everybody working as police is told when a van is attacked and gets a mark on the map for 3 minutes. Turn it off with `Config.PoliceAlert = false`. Vans only start driving while at least 1 officer is on duty (`Config.MinPolice`).
 - Whoever is working as police or medic cannot take the case.
 - **Reputation:** whoever brings the case away gets 5 Street points and loses 5 Citizen points, when rsg-reputation is running. Change it with `Config.Reputation`, or set it to `false`.
 

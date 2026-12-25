@@ -9,7 +9,7 @@ Config.BlipRange = 800.0     -- it shows on the map within this many metres (fal
 Config.Blip = { sprite = 67, colour = 47, scale = 0.9 }
 
 Config.PlayerCooldown = 30   -- minutes before the same character can take another case. Helping somebody else is always possible
-Config.MinPolice = 0         -- players working as police needed before vans go out (0: none)
+Config.MinPolice = 1         -- officers on duty (rsg-police) needed before vans go out (0: none). The staff test command skips this
 Config.BlockedJobs = { 'police', 'ambulance' } -- whoever is working one of these cannot take the case
 
 -- The van.
@@ -37,7 +37,7 @@ Config.EscapeMinutes = 15     -- or it is lost
 Config.Pay = { min = 800, max = 1400 }
 Config.PayTo = 'cash'        -- 'cash' or 'bank'
 
--- The sticky bomb. Added to the items when it is missing; sold at Ammu-Nation (Config.Shops in rsg-inventory).
+-- The sticky bomb. Added to the items when it is missing; made and sold by the weapons plant (rsg-weaponplant).
 Config.Bomb = { name = 'weapon_stickybomb', item = { label = 'Sticky bomb', weight = 600, stack = 5, description = 'Throw it, get clear, then press G.',
     weapon = { hash = 'WEAPON_STICKYBOMB', throwable = true, explosion = 2 } } }
 
