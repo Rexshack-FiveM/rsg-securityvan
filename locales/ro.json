@@ -23,5 +23,7 @@
   "err_job": "Nu poți face asta în timpul serviciului.",
   "err_carrying": "Ai deja o valiză. Du-o mai întâi departe.",
   "err_cooldown": "Stai mai întâi ascuns. Poți lua altă valiză în %s min.",
-  "err_access": "Nu ai voie să faci asta."
+  "err_access": "Nu ai voie să faci asta.",
+  "crew_name": "duba blindată a unui jucător",
+  "crew_police": "Duba nu are nimic de valoare cât timp sunt mai puțin de %s polițiști în serviciu."
 }

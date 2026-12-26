@@ -10,7 +10,14 @@ Config.Blip = { sprite = 67, colour = 47, scale = 0.9 }
 
 Config.PlayerCooldown = 30   -- minutes before the same character can take another case. Helping somebody else is always possible
 Config.MinPolice = 1         -- officers on duty (rsg-police) needed before vans go out (0: none). The staff test command skips this
-Config.BlockedJobs = { 'police', 'ambulance' } -- whoever is working one of these cannot take the case
+Config.BlockedJobs = { 'police', 'ambulance', 'armouredvan' } -- whoever is working one of these cannot take the case
+
+-- Vans that players drive for rsg-armouredvan can be robbed in the same way, for the same pay and with the same cooldown. They are not on the
+-- map. MinPolice counts when the bomb goes off. false: those vans cannot be robbed.
+Config.CrewVans = {
+    driverMinutes = 30,      -- after a robbery the vans of that driver carry nothing worth taking for this long
+    calmSeconds = 60,        -- an attacked van that got away: the bombs so far no longer count
+}
 
 -- The van.
 Config.DriveSpeed = 20.0     -- metres per second, as in the game

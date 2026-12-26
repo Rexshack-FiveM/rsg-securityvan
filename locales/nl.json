@@ -23,5 +23,7 @@
   "err_job": "Dat kan niet terwijl je dienst hebt.",
   "err_carrying": "Je hebt al een koffer. Breng die eerst weg.",
   "err_cooldown": "Hou je eerst gedeisd. Je kunt over %s min. weer een koffer pakken.",
-  "err_access": "Dat mag je niet."
+  "err_access": "Dat mag je niet.",
+  "crew_name": "geldwagen van een speler",
+  "crew_police": "Er valt niets te halen zolang er minder dan %s agenten in dienst zijn."
 }

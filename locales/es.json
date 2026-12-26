@@ -23,5 +23,7 @@
   "err_job": "No puedes hacer eso mientras estás de servicio.",
   "err_carrying": "Ya tienes un maletín. Llévatelo primero.",
   "err_cooldown": "Pasa desapercibido primero. Podrás coger otro maletín en %s min.",
-  "err_access": "No tienes permiso para hacer eso."
+  "err_access": "No tienes permiso para hacer eso.",
+  "crew_name": "furgón blindado de un jugador",
+  "crew_police": "El furgón no lleva nada de valor mientras haya menos de %s agentes de servicio."
 }

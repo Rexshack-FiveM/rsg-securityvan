@@ -23,5 +23,7 @@
   "err_job": "Vous ne pouvez pas faire cela en service.",
   "err_carrying": "Vous avez déjà une mallette. Mettez-la d'abord à l'abri.",
   "err_cooldown": "Faites-vous d'abord oublier. Prochaine mallette possible dans %s min.",
-  "err_access": "Vous n'avez pas le droit de faire cela."
+  "err_access": "Vous n'avez pas le droit de faire cela.",
+  "crew_name": "fourgon blindé d'un joueur",
+  "crew_police": "Le fourgon ne contient rien d'intéressant tant que moins de %s policiers sont en service."
 }

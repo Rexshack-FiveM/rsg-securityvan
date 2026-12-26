@@ -23,5 +23,7 @@
   "err_job": "Nie możesz tego robić na służbie.",
   "err_carrying": "Masz już walizkę. Najpierw ją wywieź.",
   "err_cooldown": "Najpierw się przyczaj. Następną walizkę możesz wziąć za %s min.",
-  "err_access": "Nie masz do tego uprawnień."
+  "err_access": "Nie masz do tego uprawnień.",
+  "crew_name": "opancerzona furgonetka gracza",
+  "crew_police": "W furgonetce nie ma nic cennego, gdy na służbie jest mniej niż %s policjantów."
 }

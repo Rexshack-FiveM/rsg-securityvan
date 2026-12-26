@@ -25,12 +25,18 @@ See DOCS.md for details.
 
 ## Police and reputation
 - **Police alert:** everybody working as police is told when a van is attacked and gets a mark on the map for 3 minutes. Turn it off with `Config.PoliceAlert = false`. Vans only start driving while at least 1 officer is on duty (`Config.MinPolice`).
-- Whoever is working as police or medic cannot take the case.
+- Whoever is working as police, medic or armoured van driver cannot take the case.
 - **Reputation:** whoever brings the case away gets 5 Street points and loses 5 Citizen points, when rsg-reputation is running. Change it with `Config.Reputation`, or set it to `false`.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `securityvan`. Set `set rsg_webhook_securityvan "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Logged: attacks on a van (`Config.LogAttack`), cases brought away with the pay (`Config.LogPaid`), the staff command (`Config.LogAdmin`) and, off by default, cases lost on the way (`Config.LogLost`).
+
+## 1.1.0: vans driven by players
+The armoured vans of players working for rsg-armouredvan can be robbed too, in the same way and for the same pay. They are not on the map: you have to spot one.
+- The driver loses the rest of the load, not money. After a robbery, the vans of that driver carry nothing worth taking for 30 minutes.
+- At least `Config.MinPolice` officers have to be on duty when the bomb goes off. Whoever works as an armoured van driver cannot take a case.
+- Settings: `Config.CrewVans` in `shared/config.lua`; `false` turns it off.
 
 ## Support
 - https://buymeacoffee.com/rexshack

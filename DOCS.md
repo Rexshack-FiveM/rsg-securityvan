@@ -36,6 +36,7 @@ A random amount from `Config.Pay`, times rsg-economy's fare multiplier, to `Conf
 | `SpawnDistance`, `BlipRange`, `Blip` | When it starts to drive, and the map |
 | `PlayerCooldown`, `MinPolice`, `BlockedJobs` | Who can rob, and how often |
 | `DriveSpeed`, `StopSpeed`, `BlastDistance`, `BlastsToOpen` | The van and its doors |
+| `CrewVans` | Robberies of vans driven by players (see 1.1.0), or `false` |
 | `Guards` | Model, health, accuracy and weapon of the driver and the guard |
 | `UseTarget`, `Reach`, `CaseMinutes` | The case |
 | `EscapeDistance`, `EscapeMinutes` | Getting away |
@@ -80,6 +81,15 @@ Events: `attack`, `paid`, `lost`, `admin` (`Config.LogAttack`, `LogPaid`, `LogLo
 
 ## 1.0.1: police needed
 `Config.MinPolice` is now 1, and it counts officers on duty in rsg-police (without rsg-police: everybody working the job). `/securityvan` skips it, so staff can test alone.
+
+## 1.1.0: vans driven by players
+The armoured vans of players working for rsg-armouredvan can be robbed too, in the same way and for the same pay. They are not on the map: you have to spot one.
+- The driver loses the rest of the load, not money. After a robbery, the vans of that driver carry nothing worth taking for 30 minutes.
+- At least `Config.MinPolice` officers have to be on duty when the bomb goes off. Whoever works as an armoured van driver cannot take a case.
+- Settings: `Config.CrewVans` in `shared/config.lua`; `false` turns it off.
+- Once attacked, a van that is left alone for `CrewVans.calmSeconds` seconds is calm again, and earlier bombs no longer count.
+- Server exports: `AddCrewVan(src, van)` (true when the van can be robbed) and `RemoveCrewVan(src)`. Server events: `rsg-securityvan:server:crewAttacked (src)` and `rsg-securityvan:server:crewRobbed (src)`, with the driver. The van stays the property of the other resource and is never deleted here.
+- `GetVans()` also lists these vans, with `driver` = the server id.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

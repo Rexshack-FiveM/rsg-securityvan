@@ -23,5 +23,7 @@
   "err_job": "Das geht nicht, solange du im Dienst bist.",
   "err_carrying": "Du hast schon einen Koffer. Bring ihn erst weg.",
   "err_cooldown": "Tauch erst unter. Den nächsten Koffer kannst du in %s Min. nehmen.",
-  "err_access": "Das darfst du nicht."
+  "err_access": "Das darfst du nicht.",
+  "crew_name": "Geldtransporter eines Spielers",
+  "crew_police": "Im Transporter ist nichts zu holen, solange weniger als %s Polizisten im Dienst sind."
 }

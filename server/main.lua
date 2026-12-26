@@ -2,6 +2,9 @@
 -- has the case and what it pays. A bomb only counts when rsg-inventory took the item for it. A player's game makes the van.
 local core = exports['rsg-core']
 local vans = {}        -- [route] = { id, route, stage, ... }. stage: 'parked', 'rolling', 'attacked' or 'open'
+                       -- a van that a player drives for work (rsg-armouredvan) has crew = the driver, and a text as its route
+local crews = {}       -- [src] = the van that player drives
+local crewCooldown = {} -- [citizenid] = time their van was robbed
 local runs = {}        -- [src] = a case on its way
 local cooldown = {}    -- [citizenid] = time the last case was taken
 local nextAt = {}      -- times at which another van goes out
@@ -32,7 +35,11 @@ end
 local function log(on, event, src, title, level, fields)
     if on then core:Log('securityvan', event, { src = src, title = title, level = level, fields = fields }) end
 end
-local function routeField(i) return { name = 'Route', value = ('%d, %s'):format(i, Config.Routes[i].name) } end
+local function routeField(i)
+    local r = Config.Routes[i]
+    return { name = 'Route', value = r and ('%d, %s'):format(i, r.name) or 'van driven by a player' }
+end
+local function nameOf(v) return v.crew and L('crew_name') or Config.Routes[v.route].name end
 
 -- Players on their feet or in a car, alive and in the normal world, with their distance to a place. Nearest first.
 local function around(at, range)
@@ -73,7 +80,7 @@ local function guardsLeft(v)
     return n
 end
 local function view(v)
-    return { id = v.id, stage = v.stage, pos = v.pos, nets = v.nets, next = v.next, left = v.left, case = v.case }
+    return { id = v.id, stage = v.stage, pos = v.pos, nets = v.nets, next = v.next, left = v.left, case = v.case, crew = v.crew }
 end
 local function sync(v) TriggerClientEvent('rsg-securityvan:client:van', -1, v.route, view(v)) end
 
@@ -99,6 +106,10 @@ local function finish(v, minutes)
     if vans[v.route] ~= v then return end
     vans[v.route] = nil
     TriggerClientEvent('rsg-securityvan:client:van', -1, v.route, nil)
+    if v.crew then -- the van itself belongs to rsg-armouredvan
+        if crews[v.crew] == v then crews[v.crew] = nil end
+        return
+    end
     if v.ents then litter[#litter + 1] = { at = os.time(), ents = v.ents } end
     nextAt[#nextAt + 1] = { at = os.time() + math.floor(minutes * 60), skip = v.route }
 end
@@ -148,10 +159,11 @@ local function attack(v, src)
         src = first and first.src
     end
     if Config.PoliceAlert then
-        core:NotifyJob(Config.PoliceJob, { description = L('police_alert', Config.Routes[v.route].name), type = 'warn', icon = 'shield' })
+        core:NotifyJob(Config.PoliceJob, { description = L('police_alert', nameOf(v)), type = 'warn', icon = 'shield' })
         if Config.PoliceBlip then for _, id in ipairs(police()) do TriggerClientEvent('rsg-securityvan:client:alarm', id, v.pos) end end
     end
     log(Config.LogAttack, 'attack', src, 'Security van attacked', 'warn', { routeField(v.route) })
+    if v.crew then TriggerEvent('rsg-securityvan:server:crewAttacked', v.crew) end
 end
 
 local function open(v)
@@ -167,7 +179,13 @@ local function open(v)
         end
         v.case, v.stage, v.openAt = at, 'open', os.time()
         sync(v)
-        for _, p in ipairs(around(at, 60.0)) do notify(p.src, 'doors_open', 'success', 'star') end
+        for _, p in ipairs(around(at, 60.0)) do if p.src ~= v.crew then notify(p.src, 'doors_open', 'success', 'star') end end
+        if v.crew then
+            local cid = core:GetCitizenId(v.crew)
+            if cid then crewCooldown[cid] = os.time() end
+            if crews[v.crew] == v then crews[v.crew] = nil end
+            TriggerEvent('rsg-securityvan:server:crewRobbed', v.crew)
+        end
     end)
 end
 
@@ -178,6 +196,7 @@ AddEventHandler('rsg-inventory:server:blast', function(src, hash, pos)
         if v.ents and not v.case and DoesEntityExist(v.ents[1]) then
             v.pos = GetEntityCoords(v.ents[1])
             if #(pos - v.pos) <= Config.BlastDistance then
+                if v.crew and Config.MinPolice > 0 and onDuty() < Config.MinPolice then return notify(src, 'crew_police', 'error', 'lock', Config.MinPolice) end
                 v.blast = { at = os.time(), src = src, pos = pos, n = (v.blast and v.blast.n or 0) + 1 }
                 attack(v, src)
                 return
@@ -208,7 +227,7 @@ end)
 RegisterNetEvent('rsg-securityvan:server:alarm', function(id)
     local src = source
     local v = byId(id)
-    if not v or v.stage ~= 'rolling' or not slow(src, 'alarm', 1000) then return end
+    if not v or v.crew or v.stage ~= 'rolling' or not slow(src, 'alarm', 1000) then return end
     local pos = posOf(src)
     if pos and #(pos - v.pos) < 150.0 then attack(v) end
 end)
@@ -287,12 +306,26 @@ local function tickParked(v, now)
     TriggerClientEvent('rsg-securityvan:client:make', p.src, { id = v.id, route = v.route })
 end
 
+-- A van with a player at the wheel: only bombs matter. rsg-armouredvan looks after the van.
+local function tickCrew(v, now)
+    if v.opening then return end -- the case still comes
+    local van = v.ents[1]
+    if not DoesEntityExist(van) then return finish(v) end
+    v.pos = GetEntityCoords(van)
+    if v.blast and v.blast.n >= Config.BlastsToOpen and now - v.blast.at >= 2 then return open(v) end
+    if v.stage == 'attacked' and now - math.max(v.attackAt, v.blast and v.blast.at or 0) > Config.CrewVans.calmSeconds then -- it got away
+        v.stage, v.blast = 'rolling', nil
+        sync(v)
+    end
+end
+
 local function tickVan(v, now)
     if v.stage == 'parked' then return tickParked(v, now) end
     if v.stage == 'open' then
         if now - v.openAt > Config.CaseMinutes * 60 then finish(v, Config.NextVanMinutes) end
         return
     end
+    if v.crew then return tickCrew(v, now) end
     local van = v.ents[1]
     if not DoesEntityExist(van) then
         if v.opening then return end -- the case still comes
@@ -369,7 +402,7 @@ CreateThread(function()
         for i = #nextAt, 1, -1 do
             if now >= nextAt[i].at then
                 local skip, out = table.remove(nextAt, i).skip, 0
-                for _ in pairs(vans) do out = out + 1 end
+                for _, v in pairs(vans) do if not v.crew then out = out + 1 end end
                 if out < Config.ActiveVans then sendOne(skip) end -- staff may have sent one meanwhile
             end
         end
@@ -419,8 +452,32 @@ if Config.TestCommand then
     end, false)
 end
 
+---------------------------------------------------------------- vans that players drive for work
+-- A van with valuables is on the road. False when it cannot be robbed: switched off, or this driver was robbed not long ago.
+local function addCrew(src, van)
+    src, van = tonumber(src), tonumber(van)
+    if not src or not van or not Config.CrewVans or not DoesEntityExist(van) then return false end
+    if crews[src] then finish(crews[src]) end
+    local cid, now = core:GetCitizenId(src), os.time()
+    if not cid or now - (crewCooldown[cid] or -math.huge) < Config.CrewVans.driverMinutes * 60 then return false end
+    nextId = nextId + 1
+    local v = { id = nextId, route = 'crew' .. nextId, crew = src, stage = 'rolling', ents = { van }, nets = { NetworkGetNetworkIdFromEntity(van) },
+        pos = GetEntityCoords(van), left = 0, next = 0, madeAt = now }
+    vans[v.route], crews[src] = v, v
+    sync(v)
+    return true
+end
+-- The van is empty or gone. A case that already lies on the road stays there.
+local function removeCrew(src)
+    local v = crews[tonumber(src)]
+    if v and not v.opening then finish(v) end
+end
+exports('AddCrewVan', addCrew)
+exports('RemoveCrewVan', removeCrew)
+
 ---------------------------------------------------------------- coming and going
 local function gone(src)
+    removeCrew(src)
     last[src] = nil
     endRun(src)
     for _, v in pairs(vans) do if v.host == src and v.stage == 'parked' then v.host = nil end end
@@ -429,13 +486,13 @@ AddEventHandler('rsg-core:server:playerUnloaded', gone)
 AddEventHandler('playerDropped', function() gone(source) end)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
-    for _, v in pairs(vans) do remove(v.ents) end
+    for _, v in pairs(vans) do if not v.crew then remove(v.ents) end end
     for _, l in ipairs(litter) do remove(l.ents) end
 end)
 
 exports('IsCarrying', function(src) return runs[tonumber(src)] ~= nil end) -- has a case from a van
 exports('GetVans', function()
     local list = {}
-    for route, v in pairs(vans) do list[#list + 1] = { route = route, name = Config.Routes[route].name, stage = v.stage, coords = v.pos } end
+    for route, v in pairs(vans) do list[#list + 1] = { route = route, name = nameOf(v), driver = v.crew, stage = v.stage, coords = v.pos } end
     return list
 end)

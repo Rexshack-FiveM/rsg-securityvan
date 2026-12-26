@@ -23,5 +23,7 @@
   "err_job": "You cannot do that while you are on duty.",
   "err_carrying": "You already have a case. Get it away first.",
   "err_cooldown": "Lie low first. You can take a case again in %s min.",
-  "err_access": "You are not allowed to do that."
+  "err_access": "You are not allowed to do that.",
+  "crew_name": "armoured van driven by a player",
+  "crew_police": "The van carries nothing worth taking while fewer than %s officers are on duty."
 }

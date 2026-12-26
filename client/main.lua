@@ -52,7 +52,7 @@ CreateThread(function()
         for route in pairs(blips) do if not Van.list[route] then removeBlip(route) end end
         for route, v in pairs(Van.list) do
             local pos = Van.pos(v)
-            if #(me - pos) > Config.BlipRange then removeBlip(route)
+            if v.crew or #(me - pos) > Config.BlipRange then removeBlip(route) -- vans of players are not on the map
             elseif blips[route] then SetBlipCoords(blips[route], pos.x, pos.y, pos.z)
             else
                 blips[route] = makeBlip(pos, Config.Blip, 'blip_van')
@@ -69,7 +69,8 @@ local function current()
     local me, best, gap = GetEntityCoords(PlayerPedId()), nil, 100.0
     local bomb = GetSelectedPedWeapon(PlayerPedId()) == joaat(Config.Bomb.item.weapon.hash)
     for _, v in pairs(Van.list) do
-        local d = v.nets and (v.stage ~= 'rolling' or bomb) and #(me - Van.pos(v))
+        local own = v.crew == GetPlayerServerId(PlayerId())
+        local d = v.nets and not own and (v.stage ~= 'rolling' or bomb) and #(me - Van.pos(v))
         if d and d < gap then best, gap = v, d end
     end
     return best
@@ -89,7 +90,7 @@ function Van.panel()
         d.rows[1] = { L('panel_away'), math.max(0, math.ceil(Config.EscapeDistance - #(vector2(p.x, p.y) - vector2(c.x, c.y)))) .. ' m' }
     else
         d.status = L(v.stage == 'open' and 'stage_case' or 'stage_doors')
-        d.rows[1] = { L('panel_guards'), tostring(v.left) }
+        if not v.crew then d.rows[1] = { L('panel_guards'), tostring(v.left) } end
         if v.stage ~= 'open' then d.hints[1] = { 'G', L('hint_detonate') } end
     end
     SendNUIMessage(d)

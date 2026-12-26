@@ -23,5 +23,7 @@
   "err_job": "Você não pode fazer isso em serviço.",
   "err_carrying": "Você já tem uma maleta. Leve-a embora primeiro.",
   "err_cooldown": "Fique na moita primeiro. Você poderá pegar outra maleta em %s min.",
-  "err_access": "Você não tem permissão para fazer isso."
+  "err_access": "Você não tem permissão para fazer isso.",
+  "crew_name": "carro-forte de um jogador",
+  "crew_police": "O carro-forte não leva nada de valor enquanto houver menos de %s policiais em serviço."
 }
